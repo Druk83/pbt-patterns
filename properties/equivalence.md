@@ -2,6 +2,9 @@
 
 **Catalog ID:** `pbt-patterns.properties.equivalence`<br>
 **Версия карточки:** 1.0.0 · **Статус:** active<br>
+**Artifact path:** `properties/equivalence.md`<br>
+**Совместим с:** `pbt-patterns.properties.invariant`, `pbt-patterns.properties.monotonicity`, `pbt-patterns.properties.round-trip`, `pbt-patterns.properties.state-transition`<br>
+**Конфликтует с:** none<br>
 **Evidence:** `E-HU-2020-QUALITY`, `E-CHEN-1998-METAMORPHIC`
 
 ## Определение

@@ -2,6 +2,9 @@
 
 **Catalog ID:** `pbt-patterns.properties.monotonicity`<br>
 **Версия карточки:** 1.0.0 · **Статус:** active<br>
+**Artifact path:** `properties/monotonicity.md`<br>
+**Совместим с:** `pbt-patterns.properties.equivalence`, `pbt-patterns.properties.state-transition`<br>
+**Конфликтует с:** none<br>
 **Evidence:** `E-CHEN-1998-METAMORPHIC`, `E-CHEN-2002-META-INEQUALITY`
 
 ## Определение

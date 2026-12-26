@@ -2,6 +2,9 @@
 
 **Catalog ID:** `pbt-patterns.properties.invariant`<br>
 **Версия карточки:** 1.0.0 · **Статус:** active<br>
+**Artifact path:** `properties/invariant.md`<br>
+**Совместим с:** `pbt-patterns.properties.idempotence`, `pbt-patterns.properties.round-trip`, `pbt-patterns.properties.equivalence`, `pbt-patterns.properties.state-transition`<br>
+**Конфликтует с:** none<br>
 **Evidence:** `E-CH-2000-LAWS`, `E-HU-2020-GENERATOR`
 
 ## Определение
@@ -64,8 +67,9 @@ predicate повторяет внутренний алгоритм или зав
 
 Плюс: простая локальная проверка требования о валидности. Риск: формально
 корректный, но слишком слабый предикат не обнаруживает неверный результат.
-Можно сочетать с `state-transition` для условия на каждом шаге и с
-`round-trip` для ограничения полученного значения. Эти связи — варианты
+Можно сочетать с `state-transition` для условия на каждом шаге, с `round-trip`
+для ограничения полученного значения и с `equivalence`, если контракт требует
+и сравнения альтернативных путей, и отдельного инварианта. Эти связи — варианты
 композиции, а не обязательное сочетание.
 
 ## Illustrative-схема

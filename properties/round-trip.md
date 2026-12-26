@@ -2,6 +2,9 @@
 
 **Catalog ID:** `pbt-patterns.properties.round-trip`<br>
 **Версия карточки:** 1.0.0 · **Статус:** active<br>
+**Artifact path:** `properties/round-trip.md`<br>
+**Совместим с:** `pbt-patterns.properties.equivalence`, `pbt-patterns.properties.invariant`<br>
+**Конфликтует с:** none<br>
 **Evidence:** `E-CH-2000-LAWS`, `E-HU-2020-QUALITY`
 
 ## Определение

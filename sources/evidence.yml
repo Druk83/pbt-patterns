@@ -1,6 +1,7 @@
 schema_version: "1.0.0"
 assertion_types: [FACT, REQUIREMENT, DECISION, ASSUMPTION, GAP]
 evidence_statuses: [confirmed, qualified, draft, gap]
+decision_statuses: [proposed, in-review, accepted, rejected, superseded]
 evidence:
   - evidence_id: E-CH-2000-LAWS
     source_ref: SRC-CLAESSEN-HUGHES-2000
@@ -69,7 +70,11 @@ evidence:
     source_ref: SRC-CLAESSEN-HUGHES-2000
     locator: {type: section, value: "2.1 A Simple Example; 6.1 On Random Testing"}
     assertion_type: DECISION
-    status: draft
+    status: confirmed
+    decision_status: accepted
+    accepted_by: developer
+    accepted_on: "2026-12-26"
+    acceptance_record: sources/README.md#приёмка-решений-a1
     statement: pbt-patterns treats a finite generated test run as empirical evidence about sampled cases, not as a proof that a property holds for its entire domain.
     applicability: All consumer specifications that use finite generated testing.
     limitations: This is a methodological interpretation of finite sampling; formal proof requires a separate proof method and assumptions.
@@ -78,7 +83,11 @@ evidence:
     source_ref: SRC-HYPOTHESIS-STATEFUL-DOCS
     locator: {type: section, value: "Document scope and tool-specific API descriptions"}
     assertion_type: DECISION
-    status: draft
+    status: confirmed
+    decision_status: accepted
+    accepted_by: developer
+    accepted_on: "2026-12-26"
+    acceptance_record: sources/README.md#приёмка-решений-a1
     statement: pbt-patterns records tool documentation only as evidence for the described tool and does not promote a tool feature or default into a universal PBT requirement.
     applicability: Source interpretation and catalog maintenance.
     limitations: Revisit if independently supported cross-tool or academic evidence is added.

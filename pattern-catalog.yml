@@ -24,8 +24,9 @@ catalog:
     - establish a confirmed requirement, contract, or explicit decision as the basis
     - check required conditions and contraindications
     - check compatibility, conflicts, and whether composition is needed
-    - compare expected verification value and recorded limitations
-    - preserve tied candidates and record a GAP when evidence does not distinguish them
+    - compare pattern fit with recorded requirement drivers, expected coverage, and known limitations; keep property prioritization separate
+    - preserve tied candidates; record a method-selection GAP only when an unresolved choice blocks the required specification
+    - record selected, rejected, outside-catalog, and unresolved candidates with reasons
   status_lifecycle:
     - draft
     - active
@@ -46,6 +47,39 @@ catalog:
     - id: pbt.card-profile
       description: Required additions for a property-pattern card.
       fields: [formal_shape, scope_notes, generator_considerations, oracle_considerations, quality_checks]
+    - id: pbt.provenance-pinning
+      description: Consumer specifications pin all consumed methodology documents to one exact repository commit and enumerate the paths actually read.
+      consumer_fields: [repository, source_revision, source_document_paths, schema_version, catalog_version, pattern_versions]
+      version_dimensions:
+        schema_version: Version of the machine-readable field structure.
+        catalog_version: Version of the catalog release/content set.
+        pattern_version: Version of one individual pattern record.
+        source_revision: Exact Git commit snapshot that supplied all consumed methodology documents; record it in the consumer specification to avoid self-reference.
+      source_revision_format: full Git commit object ID from a clean checkout or immutable API retrieval pinned to that SHA
+      local_checkout_cleanliness: entire working tree, including untracked non-ignored files
+      api_retrieval: GitHub Contents API or equivalent; every document request uses the same full SHA as ref
+      require_clean_worktree: true
+      mutable_branch_or_tag_is_exact: false
+    - id: pbt.card-artifact-path
+      description: Each pattern declares an exact repository-relative path to its Markdown card; consumers do not derive paths from IDs.
+      field: patterns[].extensions.artifact_path
+      path_rules: [repository-relative, forward-slash, unique, existing, no-parent-traversal]
+    - id: pbt.relationship-semantics
+      description: compatible_with and conflicts_with encode symmetric pair relations as reciprocal IDs; absence means unspecified, not incompatible.
+      reciprocal: true
+      compatible_with: May compose only when the consumer contract requires complementary aspects and each pattern's own conditions hold.
+      conflicts_with: Cannot be composed within the recorded conflict_scope.
+      equal_candidates: Preserve ties; a method-selection GAP is needed only when an unresolved choice blocks the required result.
+    - id: pbt.decision-lifecycle
+      description: DECISION evidence has a separate approval lifecycle; evidence status does not imply owner approval.
+      statuses: [proposed, in-review, accepted, rejected, superseded]
+      transitions:
+        proposed: [in-review, rejected]
+        in-review: [accepted, rejected]
+        accepted: [superseded]
+        rejected: [proposed]
+        superseded: []
+      acceptance_gate: Record owner/developer acceptance and date before using a DECISION as accepted.
 patterns:
   - id: pbt-patterns.properties.invariant
     title: Инвариант свойства или состояния
@@ -67,7 +101,7 @@ patterns:
     consequences:
       positive: Directly expresses a required condition over generated cases.
       negative: A weak or implementation-derived predicate can accept incorrect behavior.
-    compatible_with: [pbt-patterns.properties.state-transition]
+    compatible_with: [pbt-patterns.properties.idempotence, pbt-patterns.properties.round-trip, pbt-patterns.properties.equivalence, pbt-patterns.properties.state-transition]
     conflicts_with: []
     conflict_scope: none
     supersedes: []
@@ -82,6 +116,7 @@ patterns:
     status: active
     version: 1.0.0
     extensions:
+      artifact_path: properties/invariant.md
       formal_shape: "forall x in D: pre(x) implies valid(observe(x))"
       scope_notes: Define valid, D, pre, and observe from confirmed project semantics.
       generator_considerations: Generate applicable valid and boundary inputs; do not use rejection filtering as an unexamined substitute for a generator over the domain.
@@ -115,15 +150,18 @@ patterns:
     deployment_impact: May require repeated execution against controlled equivalent initial conditions.
     documentation_impact: State the operation, repetition count semantics, and observable equivalence.
     requirement_drivers: [repeatability, normalization, duplicate-request-safety]
-    constraints_to_record: [initial-state, side-effects, equivalence-semantics]
+    constraints_to_record: [initial-state, request-identity, side-effects, equivalence-semantics]
     aliases: [idempotent operation]
     examples:
       status: illustrative
-    evidence_refs: [E-CH-2000-LAWS]
+    evidence_refs: [E-CH-2000-LAWS, E-HU-2020-QUALITY]
     status: active
     version: 1.0.0
     extensions:
-      formal_shape: "forall x in D: observe(f(f(x))) equivalent_to observe(f(x))"
+      artifact_path: properties/idempotence.md
+      formal_shape: "Selection rule: choose exactly one applicable form, pure_function_shape for a pure function or stateful_operation_shape for a stateful operation; these forms are not interchangeable."
+      pure_function_shape: "forall x in D: f(f(x)) equivalent_to f(x), when f(x) is in D and the function has no relevant effects"
+      stateful_operation_shape: "let (s1,r1,e1)=step(s0,q); let (s2,r2,e2)=step(s1,q); evaluate the contract-defined relation over state, responses, and effects"
       scope_notes: For stateful operations, include relevant state and effects in the observation model.
       generator_considerations: Generate inputs that exercise distinct contract-relevant states and boundaries.
       oracle_considerations: Compare observations under the equivalence relation defined by the contract.
@@ -164,6 +202,7 @@ patterns:
     status: active
     version: 1.0.0
     extensions:
+      artifact_path: properties/round-trip.md
       formal_shape: "forall x in D: observe(g(f(x))) equivalent_to normalize(x)"
       scope_notes: The relation may be one-way or two-way; do not infer both laws from one.
       generator_considerations: Include values from each documented representable class and boundary.
@@ -205,6 +244,7 @@ patterns:
     status: active
     version: 1.0.0
     extensions:
+      artifact_path: properties/monotonicity.md
       formal_shape: "forall x,y in D: R_in(x,y) implies R_out(f(x),f(y))"
       scope_notes: R_in and R_out may be distinct orders; the law is not necessarily numeric.
       generator_considerations: Generate related pairs satisfying R_in, including documented boundaries.
@@ -231,7 +271,7 @@ patterns:
     consequences:
       positive: Can provide a relational oracle when a direct expected value is difficult to state.
       negative: Shared defects and weak comparison semantics can hide failures.
-    compatible_with: [pbt-patterns.properties.round-trip, pbt-patterns.properties.invariant]
+    compatible_with: [pbt-patterns.properties.invariant, pbt-patterns.properties.monotonicity, pbt-patterns.properties.round-trip, pbt-patterns.properties.state-transition]
     conflicts_with: []
     conflict_scope: none
     supersedes: []
@@ -246,6 +286,7 @@ patterns:
     status: active
     version: 1.0.0
     extensions:
+      artifact_path: properties/equivalence.md
       formal_shape: "forall x in D: equivalent(observe(f(x)), observe(g(x)))"
       scope_notes: Differential agreement is evidence of consistency, not proof that either side meets the external contract.
       generator_considerations: Keep generated inputs within the shared domain of both compared paths.
@@ -272,7 +313,7 @@ patterns:
     consequences:
       positive: Covers behavior that depends on sequences rather than independent inputs.
       negative: Model errors can produce false failures or reproduce the implementation defect.
-    compatible_with: [pbt-patterns.properties.invariant, pbt-patterns.properties.equivalence]
+    compatible_with: [pbt-patterns.properties.equivalence, pbt-patterns.properties.idempotence, pbt-patterns.properties.invariant, pbt-patterns.properties.monotonicity]
     conflicts_with: []
     conflict_scope: none
     supersedes: []
@@ -287,8 +328,9 @@ patterns:
     status: active
     version: 1.0.0
     extensions:
-      formal_shape: "forall s in S, a in A(s): transition(s,a) in permitted_states(s,a) and invariant(transition(s,a))"
-      scope_notes: The transition model is a project contract; Hypothesis state-machine APIs are one tool-specific implementation option.
+      artifact_path: properties/state-transition.md
+      formal_shape: "forall s in S, a in A(s): transition(s,a) in permitted_states(s,a)"
+      scope_notes: The transition model is a project contract; add an invariant check only when a separate contract requirement makes that invariant part of the property. Hypothesis state-machine APIs are one tool-specific implementation option.
       generator_considerations: Generate legal action sequences from the current model state; specify whether invalid actions are in scope.
-      oracle_considerations: Compare system observations to a separately justified model and check invariants at specified points.
+      oracle_considerations: Compare system observations to a separately justified model; check invariants only when separately required by the contract.
       quality_checks: [model-independence, sequence-observability, reset-safety]
