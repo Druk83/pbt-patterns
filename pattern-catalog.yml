@@ -1,0 +1,294 @@
+schema_version: "1.0.0"
+catalog:
+  id: pbt-patterns
+  version: 0.1.0
+  domain: software-verification/property-based-testing
+  purpose: >-
+    Provide evidence-traceable, technology-independent property patterns and
+    selection guidance for specifying verifiable behavior.
+  source_paths:
+    - sources/bibliography.yml
+    - sources/evidence.yml
+  excluded_sources:
+    - consumer-project implementation and undocumented behavior
+    - SDD Framework workflow documents as PBT authority
+    - internal planning notes such as .source/идея.md; not part of the public evidence base
+  output_root: .
+  index_path: pattern-catalog.yml
+  artifact_profile: pbt-property-pattern-card/1.0
+  requirements_adapter: none
+  language: ru
+  style_policy: original-authored-prose-with-evidence-references
+  selection_order:
+    - verify the candidate is within the catalog domain and property decision scope
+    - establish a confirmed requirement, contract, or explicit decision as the basis
+    - check required conditions and contraindications
+    - check compatibility, conflicts, and whether composition is needed
+    - compare expected verification value and recorded limitations
+    - preserve tied candidates and record a GAP when evidence does not distinguish them
+  status_lifecycle:
+    - draft
+    - active
+    - deprecated
+    - superseded
+  extensions:
+    - id: pbt.property-verification-dimensions
+      description: Separate property, generator, oracle, and execution specification.
+      dimensions:
+        property: The claimed relation over a stated input domain and observations.
+        generator: A strategy for producing applicable test inputs; not an oracle.
+        oracle: The criterion that decides whether observed behavior satisfies the property.
+        execution: The finite procedure and environment used to evaluate generated cases.
+    - id: pbt.evidence-status
+      description: Trace claims to evidence and state source scope separately from project decisions.
+      assertion_types: [FACT, REQUIREMENT, DECISION, ASSUMPTION, GAP]
+      evidence_statuses: [confirmed, qualified, draft, gap]
+    - id: pbt.card-profile
+      description: Required additions for a property-pattern card.
+      fields: [formal_shape, scope_notes, generator_considerations, oracle_considerations, quality_checks]
+patterns:
+  - id: pbt-patterns.properties.invariant
+    title: Инвариант свойства или состояния
+    domain: software-verification/property-based-testing
+    pattern_type: property
+    decision_scope: property-specification
+    family: state-and-validity
+    applies_to: Values, states, or operation results for which a validity predicate is defined.
+    intent: Check that a stated predicate holds for every generated applicable value or observation.
+    required_conditions:
+      - The validity predicate has project-confirmed semantics.
+      - The input domain and observation point are explicit.
+    selection_signals:
+      - Requirements state that a condition must remain true.
+      - Operations are expected to preserve a validity condition.
+    contraindications:
+      - The predicate is inferred only from the current implementation.
+      - The predicate is circularly defined by the same behavior being checked.
+    consequences:
+      positive: Directly expresses a required condition over generated cases.
+      negative: A weak or implementation-derived predicate can accept incorrect behavior.
+    compatible_with: [pbt-patterns.properties.state-transition]
+    conflicts_with: []
+    conflict_scope: none
+    supersedes: []
+    deployment_impact: Requires a way to construct values or states in the stated domain.
+    documentation_impact: Record predicate, domain, observation point, and source requirement.
+    requirement_drivers: [validity, safety-condition, preserved-constraint]
+    constraints_to_record: [input-domain, preconditions, observation-point, excluded-cases]
+    aliases: [validity property, state invariant]
+    examples:
+      status: illustrative
+    evidence_refs: [E-CH-2000-LAWS, E-HU-2020-GENERATOR]
+    status: active
+    version: 1.0.0
+    extensions:
+      formal_shape: "forall x in D: pre(x) implies valid(observe(x))"
+      scope_notes: Define valid, D, pre, and observe from confirmed project semantics.
+      generator_considerations: Generate applicable valid and boundary inputs; do not use rejection filtering as an unexamined substitute for a generator over the domain.
+      oracle_considerations: The validity predicate must be independently justified by a requirement, contract, or model.
+      quality_checks: [predicate-independence, domain-coverage, non-vacuity]
+
+  - id: pbt-patterns.properties.idempotence
+    title: Идемпотентность
+    domain: software-verification/property-based-testing
+    pattern_type: property
+    decision_scope: property-specification
+    family: algebraic-relations
+    applies_to: An operation whose contract defines repeated application over a stable domain.
+    intent: Check that applying an operation repeatedly has the same observable result as applying it once.
+    required_conditions:
+      - The operation is defined for the relevant intermediate values.
+      - Equality or observational equivalence of results is defined.
+    selection_signals:
+      - Repeating a request or normalization is required to have no additional effect.
+      - A transformation is contractually described as a normalization or projection.
+    contraindications:
+      - Repetition is intended to accumulate effects.
+      - State, time, randomness, or external effects are omitted from the comparison scope.
+    consequences:
+      positive: Captures repeated-application behavior with a compact relational claim.
+      negative: The law can pass while the operation is otherwise wrong; it does not establish the intended fixed point by itself.
+    compatible_with: [pbt-patterns.properties.invariant, pbt-patterns.properties.state-transition]
+    conflicts_with: []
+    conflict_scope: none
+    supersedes: []
+    deployment_impact: May require repeated execution against controlled equivalent initial conditions.
+    documentation_impact: State the operation, repetition count semantics, and observable equivalence.
+    requirement_drivers: [repeatability, normalization, duplicate-request-safety]
+    constraints_to_record: [initial-state, side-effects, equivalence-semantics]
+    aliases: [idempotent operation]
+    examples:
+      status: illustrative
+    evidence_refs: [E-CH-2000-LAWS]
+    status: active
+    version: 1.0.0
+    extensions:
+      formal_shape: "forall x in D: observe(f(f(x))) equivalent_to observe(f(x))"
+      scope_notes: For stateful operations, include relevant state and effects in the observation model.
+      generator_considerations: Generate inputs that exercise distinct contract-relevant states and boundaries.
+      oracle_considerations: Compare observations under the equivalence relation defined by the contract.
+      quality_checks: [operation-defined-twice, observation-complete, not-standalone-correctness-proof]
+
+  - id: pbt-patterns.properties.round-trip
+    title: Round-trip
+    domain: software-verification/property-based-testing
+    pattern_type: property
+    decision_scope: property-specification
+    family: algebraic-relations
+    applies_to: Paired transformations with a specified encoding, decoding, writing, reading, or conversion relationship.
+    intent: Check a contractually stated relation after applying a forward and reverse transformation.
+    required_conditions:
+      - The paired operations and their domains are known.
+      - The expected relation is stated, including normalization or loss where permitted.
+    selection_signals:
+      - Requirements describe serialization/deserialization or paired conversion.
+      - A value should be recoverable after a specified transformation sequence.
+    contraindications:
+      - The reverse direction is lossy and no permitted normalization is specified.
+      - Round-trip equality is assumed despite a contract allowing canonicalization.
+    consequences:
+      positive: Relates multiple operations and can detect inconsistencies between them.
+      negative: A shared defect or an overly permissive equivalence can make the relation uninformative.
+    compatible_with: [pbt-patterns.properties.equivalence, pbt-patterns.properties.invariant]
+    conflicts_with: []
+    conflict_scope: none
+    supersedes: []
+    deployment_impact: Requires generation across the shared domain and comparison of the resulting observation.
+    documentation_impact: Define both operations, direction, normalization, and comparison semantics.
+    requirement_drivers: [reversibility, serialization, conversion, persistence]
+    constraints_to_record: [source-domain, target-domain, normalization, loss-policy]
+    aliases: [round trip law, encode-decode relation]
+    examples:
+      status: illustrative
+    evidence_refs: [E-CH-2000-LAWS, E-HU-2020-QUALITY]
+    status: active
+    version: 1.0.0
+    extensions:
+      formal_shape: "forall x in D: observe(g(f(x))) equivalent_to normalize(x)"
+      scope_notes: The relation may be one-way or two-way; do not infer both laws from one.
+      generator_considerations: Include values from each documented representable class and boundary.
+      oracle_considerations: Define normalization, loss tolerance, and observation equivalence explicitly.
+      quality_checks: [both-directions-considered, normalization-explicit, independent-contract-basis]
+
+  - id: pbt-patterns.properties.monotonicity
+    title: Монотонность
+    domain: software-verification/property-based-testing
+    pattern_type: property
+    decision_scope: property-specification
+    family: ordered-relations
+    applies_to: A function or process over domains with a contract-defined ordering or refinement relation.
+    intent: Check that ordered inputs or states produce outputs related in a contractually specified direction.
+    required_conditions:
+      - Input relation and output relation are defined.
+      - The direction and relevant domain restrictions are explicit.
+    selection_signals:
+      - Requirements promise that increasing, strengthening, or refining an input preserves or changes an outcome predictably.
+      - A numerical or partial order is part of the confirmed semantics.
+    contraindications:
+      - The ordering is selected only because a representation happens to be sortable.
+      - The property ignores documented discontinuities, caps, rounding, or exceptional regions.
+    consequences:
+      positive: Expresses directional relationships across related cases without requiring a fixed expected output for each case.
+      negative: An incorrect order or omitted domain condition can encode a false requirement.
+    compatible_with: [pbt-patterns.properties.equivalence, pbt-patterns.properties.state-transition]
+    conflicts_with: []
+    conflict_scope: none
+    supersedes: []
+    deployment_impact: Requires generation of related input pairs or sequences, not merely unrelated samples.
+    documentation_impact: Record input/output relations, direction, and exceptions.
+    requirement_drivers: [ordering, refinement, scaling, preservation]
+    constraints_to_record: [input-order, output-order, direction, exceptions]
+    aliases: [order-preserving relation]
+    examples:
+      status: illustrative
+    evidence_refs: [E-CHEN-1998-METAMORPHIC, E-CHEN-2002-META-INEQUALITY]
+    status: active
+    version: 1.0.0
+    extensions:
+      formal_shape: "forall x,y in D: R_in(x,y) implies R_out(f(x),f(y))"
+      scope_notes: R_in and R_out may be distinct orders; the law is not necessarily numeric.
+      generator_considerations: Generate related pairs satisfying R_in, including documented boundaries.
+      oracle_considerations: Check the specified relation and direction; specify tolerances where the domain requires them.
+      quality_checks: [relations-defined, direction-defined, boundary-cases-included]
+
+  - id: pbt-patterns.properties.equivalence
+    title: Эквивалентность реализаций или преобразований
+    domain: software-verification/property-based-testing
+    pattern_type: property
+    decision_scope: property-specification
+    family: relational-consistency
+    applies_to: Two implementations, execution paths, representations, or transformations with a confirmed equivalence contract.
+    intent: Check that related observations agree under a defined equivalence relation.
+    required_conditions:
+      - The compared paths and shared input domain are explicit.
+      - The equivalence relation and permitted nondeterminism are defined independently of both outputs.
+    selection_signals:
+      - A contract promises equivalent outcomes across implementations or paths.
+      - A trusted reference model or independent specification exists.
+    contraindications:
+      - Both sides share the same unverified implementation logic.
+      - The expected relation is inferred solely from current outputs.
+    consequences:
+      positive: Can provide a relational oracle when a direct expected value is difficult to state.
+      negative: Shared defects and weak comparison semantics can hide failures.
+    compatible_with: [pbt-patterns.properties.round-trip, pbt-patterns.properties.invariant]
+    conflicts_with: []
+    conflict_scope: none
+    supersedes: []
+    deployment_impact: Requires paired evaluation or a separately justified reference model.
+    documentation_impact: Identify both paths, their independence, and comparison semantics.
+    requirement_drivers: [compatibility, implementation-parity, migration, cross-representation]
+    constraints_to_record: [shared-domain, reference-independence, equivalence-relation, nondeterminism]
+    aliases: [differential property, observational equivalence]
+    examples:
+      status: illustrative
+    evidence_refs: [E-HU-2020-QUALITY, E-CHEN-1998-METAMORPHIC]
+    status: active
+    version: 1.0.0
+    extensions:
+      formal_shape: "forall x in D: equivalent(observe(f(x)), observe(g(x)))"
+      scope_notes: Differential agreement is evidence of consistency, not proof that either side meets the external contract.
+      generator_considerations: Keep generated inputs within the shared domain of both compared paths.
+      oracle_considerations: State tolerances, normalization, and behavior for nondeterministic outputs.
+      quality_checks: [comparison-independent, shared-domain, common-mode-failure-considered]
+
+  - id: pbt-patterns.properties.state-transition
+    title: Допустимый переход состояния
+    domain: software-verification/property-based-testing
+    pattern_type: property
+    decision_scope: property-specification
+    family: state-and-validity
+    applies_to: Stateful systems with confirmed operations, preconditions, state observations, and transition constraints.
+    intent: Check that generated operation sequences produce permitted transitions and preserve required state conditions.
+    required_conditions:
+      - State observations and operation preconditions are defined.
+      - Permitted transitions or a reference model are grounded in a requirement or contract.
+    selection_signals:
+      - Correctness depends on operation order or state accumulated across actions.
+      - Requirements describe allowed and forbidden transition sequences.
+    contraindications:
+      - The state model is inferred only from implementation internals.
+      - Side effects cannot be isolated or safely reset for repeated runs.
+    consequences:
+      positive: Covers behavior that depends on sequences rather than independent inputs.
+      negative: Model errors can produce false failures or reproduce the implementation defect.
+    compatible_with: [pbt-patterns.properties.invariant, pbt-patterns.properties.equivalence]
+    conflicts_with: []
+    conflict_scope: none
+    supersedes: []
+    deployment_impact: Requires sequence generation, initial-state control, and an observation or model update strategy.
+    documentation_impact: Record initial state, action rules, preconditions, transition relation, and checked observations.
+    requirement_drivers: [stateful-behavior, workflow, protocol, resource-lifecycle]
+    constraints_to_record: [initial-state, actions, transition-relation, reset-isolation, sequence-boundaries]
+    aliases: [state-machine property, model-based sequence property]
+    examples:
+      status: illustrative
+    evidence_refs: [E-HYP-STATEFUL, E-HU-2020-GENERATOR]
+    status: active
+    version: 1.0.0
+    extensions:
+      formal_shape: "forall s in S, a in A(s): transition(s,a) in permitted_states(s,a) and invariant(transition(s,a))"
+      scope_notes: The transition model is a project contract; Hypothesis state-machine APIs are one tool-specific implementation option.
+      generator_considerations: Generate legal action sequences from the current model state; specify whether invalid actions are in scope.
+      oracle_considerations: Compare system observations to a separately justified model and check invariants at specified points.
+      quality_checks: [model-independence, sequence-observability, reset-safety]

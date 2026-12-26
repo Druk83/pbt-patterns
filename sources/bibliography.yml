@@ -1,0 +1,82 @@
+schema_version: "1.0.0"
+checked_on: 2026-12-26
+sources:
+  - id: SRC-CLAESSEN-HUGHES-2000
+    type: peer-reviewed-conference-paper
+    authors: [Koen Claessen, John Hughes]
+    title: "QuickCheck: A Lightweight Tool for Random Testing of Haskell Programs"
+    venue: "Proceedings of the Fifth ACM SIGPLAN International Conference on Functional Programming (ICFP '00), ACM SIGPLAN Notices 35(9), pages 268–279"
+    publication_date: 2000-09-01
+    version: version-of-record
+    doi: https://doi.org/10.1145/357766.351266
+    access_url: https://research.chalmers.se/en/publication/237427
+    source_authority: Author-affiliated Chalmers research repository; DOI identifies the published paper.
+    license:
+      status: not-stated-on-accessed-record
+      use_in_this_repository: Citation and independently written summaries only; no source text reproduced.
+    checked_on: 2026-12-26
+    scope: Original QuickCheck design and Haskell examples; tool behavior is not a universal PBT API contract.
+
+  - id: SRC-HUGHES-2020
+    type: peer-reviewed-tutorial-paper
+    authors: [John Hughes]
+    title: "How to Specify It!: A Guide to Writing Properties of Pure Functions"
+    venue: "Trends in Functional Programming (TFP 2019), Lecture Notes in Computer Science 12053, pages 58–83, Springer"
+    publication_date: 2020
+    version: version-of-record
+    doi: https://doi.org/10.1007/978-3-030-47147-7_4
+    access_url: https://research.chalmers.se/en/publication/517894
+    full_text_url: https://research.chalmers.se/publication/517894/file/517894_Fulltext.pdf
+    source_authority: Author-affiliated Chalmers research repository; DOI identifies the published paper.
+    license:
+      status: not-stated-on-accessed-record
+      use_in_this_repository: Citation and independently written summaries only; no source text reproduced.
+    checked_on: 2026-12-26
+    scope: Tutorial examples concern properties of pure functions; stateful systems require additional modeling.
+
+  - id: SRC-CHEN-CHEUNG-YIU-1998
+    type: university-technical-report
+    authors: [Tsong Yueh Chen, Shing-Chi Cheung, Siu-Ming Yiu]
+    title: "Metamorphic Testing: A New Approach for Generating Next Test Cases"
+    venue: "HKUST Department of Computer Science Technical Report HKUST-CS98-01"
+    publication_date: 1998
+    version: technical-report
+    access_url: https://www.cse.ust.hk/faculty/scc/publ/CS98-01-metamorphictesting.pdf
+    source_authority: Original report hosted by the authors' university.
+    license:
+      status: not-stated-on-accessed-record
+      use_in_this_repository: Citation and independently written summaries only; no source text reproduced.
+    checked_on: 2026-12-26
+    scope: Original metamorphic testing proposal; the report does not establish that every PBT problem has a usable relation.
+
+  - id: SRC-CHEN-FENG-TSE-2002
+    type: peer-reviewed-conference-paper
+    authors: [Tsong Yueh Chen, Jianqiang Feng, T. H. Tse]
+    title: "Metamorphic Testing of Programs on Partial Differential Equations: A Case Study"
+    venue: "Proceedings of the 26th Annual International Computer Software and Applications Conference (COMPSAC 2002), pages 327–333, IEEE Computer Society"
+    publication_date: 2002
+    version: published-paper-postprint
+    doi: https://doi.org/10.1109/CMPSAC.2002.1045022
+    access_url: https://hub.hku.hk/handle/10722/48440
+    full_text_url: https://i.cs.hku.hk/~tse/Papers/2000s/jqpdeTR.pdf
+    source_authority: University of Hong Kong repository record and author-affiliated postprint.
+    license:
+      status: rights-reserved-not-reusable
+      use_in_this_repository: Citation and independently written summaries only; no source text or figure reproduced.
+    checked_on: 2026-12-26
+    scope: Numerical PDE case study; supports relational and inequality forms, not a universal monotonicity requirement.
+
+  - id: SRC-HYPOTHESIS-STATEFUL-DOCS
+    type: official-tool-documentation
+    authors: [Hypothesis contributors]
+    title: "Stateful tests"
+    venue: "Hypothesis documentation"
+    publication_date: null
+    version: "Documentation for Hypothesis 6.180.0, latest page at check time"
+    access_url: https://hypothesis.readthedocs.io/en/latest/stateful.html
+    source_authority: Official Hypothesis documentation.
+    license:
+      status: not-verified-for-this-page
+      use_in_this_repository: Citation and tool-specific summary only; no source text reproduced.
+    checked_on: 2026-12-26
+    scope: Describes Hypothesis's stateful testing interface and behavior; it is not a general normative PBT standard.

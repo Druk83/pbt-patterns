@@ -1,0 +1,84 @@
+schema_version: "1.0.0"
+assertion_types: [FACT, REQUIREMENT, DECISION, ASSUMPTION, GAP]
+evidence_statuses: [confirmed, qualified, draft, gap]
+evidence:
+  - evidence_id: E-CH-2000-LAWS
+    source_ref: SRC-CLAESSEN-HUGHES-2000
+    locator: {type: section, value: "2.1 A Simple Example"}
+    assertion_type: FACT
+    status: confirmed
+    statement: The QuickCheck paper presents algebraic relations over list reversal and describes checking property functions against automatically generated inputs.
+    applicability: Historical, tool-specific example showing relational property forms; the displayed laws are illustrations, not universal requirements.
+    limitations: Haskell and pure finite values in the cited examples; a finite randomized run does not establish a universal mathematical proof.
+
+  - evidence_id: E-CH-2000-DISTRIBUTION
+    source_ref: SRC-CLAESSEN-HUGHES-2000
+    locator: {type: section, value: "2.4 Monitoring Test Data; 6.1 On Random Testing"}
+    assertion_type: FACT
+    status: confirmed
+    statement: The authors explain that generated-input distribution affects which cases are exercised and show how filtering a precondition can skew tested inputs and leave few valid cases.
+    applicability: General methodological caution supported by a concrete QuickCheck design and examples.
+    limitations: The exact combinators and default candidate limits described in the paper are historical QuickCheck details and must not be treated as defaults for other tools.
+
+  - evidence_id: E-HU-2020-QUALITY
+    source_ref: SRC-HUGHES-2020
+    locator: {type: section, value: "Introduction and discussion of the reverse property"}
+    assertion_type: FACT
+    status: confirmed
+    statement: Hughes demonstrates that a property can be too weak to distinguish a correct implementation from a faulty one and warns that reproducing implementation logic in a property can duplicate misconceptions.
+    applicability: Property quality review, especially when a property compares computed results.
+    limitations: Tutorial examples are pure functions and do not define a universal numeric adequacy measure.
+
+  - evidence_id: E-HU-2020-GENERATOR
+    source_ref: SRC-HUGHES-2020
+    locator: {type: section, value: "Validity testing; generator and shrinker examples"}
+    assertion_type: FACT
+    status: confirmed
+    statement: The paper's tree example shows that generators and shrinkers can produce values outside a data invariant, and recommends checking them independently because such defects can distort failures of other properties.
+    applicability: Generator-quality review when generated values are expected to satisfy a domain invariant.
+    limitations: Shrinking is tool-dependent; this evidence does not require every framework to implement shrinking.
+
+  - evidence_id: E-CHEN-1998-METAMORPHIC
+    source_ref: SRC-CHEN-CHEUNG-YIU-1998
+    locator: {type: section, value: "Abstract; Sections 1–2"}
+    assertion_type: FACT
+    status: confirmed
+    statement: The report defines metamorphic testing through relations connecting multiple related inputs and their outputs, motivated in part by cases where a direct test oracle is unavailable.
+    applicability: Relational checking and candidate oracle strategies when a domain-grounded relation is available.
+    limitations: A relation still needs domain knowledge and can be wrong or incomplete; the report does not license inventing a relation from implementation behavior.
+
+  - evidence_id: E-CHEN-2002-META-INEQUALITY
+    source_ref: SRC-CHEN-FENG-TSE-2002
+    locator: {type: section, value: "Section 2; discussion distinguishing identity relations from inequalities"}
+    assertion_type: FACT
+    status: confirmed
+    statement: The paper describes metamorphic relations that can take inequality forms and presents a numerical PDE case study using such a relation.
+    applicability: Evidence that relational properties need not be equality-only and may express an order-sensitive relation.
+    limitations: The case study is numerical and domain-specific; a consumer must derive its own order and direction from confirmed semantics.
+
+  - evidence_id: E-HYP-STATEFUL
+    source_ref: SRC-HYPOTHESIS-STATEFUL-DOCS
+    locator: {type: heading, value: "Stateful tests; Rule-based state machines; Invariants"}
+    assertion_type: FACT
+    status: confirmed
+    statement: Hypothesis documents a tool-specific approach that generates action sequences using rules and can check invariants during a stateful test.
+    applicability: Example of one implementation family for state-dependent behavior and sequence generation.
+    limitations: API names, scheduling, bundles, and invariant timing are Hypothesis-specific and must not be generalized as the PBT standard.
+
+  - evidence_id: E-PBT-FINITE-RUN
+    source_ref: SRC-CLAESSEN-HUGHES-2000
+    locator: {type: section, value: "2.1 A Simple Example; 6.1 On Random Testing"}
+    assertion_type: DECISION
+    status: draft
+    statement: pbt-patterns treats a finite generated test run as empirical evidence about sampled cases, not as a proof that a property holds for its entire domain.
+    applicability: All consumer specifications that use finite generated testing.
+    limitations: This is a methodological interpretation of finite sampling; formal proof requires a separate proof method and assumptions.
+
+  - evidence_id: E-PBT-SOURCE-BOUNDARY
+    source_ref: SRC-HYPOTHESIS-STATEFUL-DOCS
+    locator: {type: section, value: "Document scope and tool-specific API descriptions"}
+    assertion_type: DECISION
+    status: draft
+    statement: pbt-patterns records tool documentation only as evidence for the described tool and does not promote a tool feature or default into a universal PBT requirement.
+    applicability: Source interpretation and catalog maintenance.
+    limitations: Revisit if independently supported cross-tool or academic evidence is added.

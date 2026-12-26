@@ -1,0 +1,14 @@
+# Локальные данные SDD Framework и служебные файлы проекта
+.project-structure.json
+tmp/
+.source/
+.tasks/
+.issues/
+**/.runtime/
+**/__pycache__/
+**/*.py[cod]
+**/.env
+.agents/
+docs/
+AGENTS.md
+!/AGENTS.md
